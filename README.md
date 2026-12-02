@@ -44,5 +44,13 @@ Do budowania CMake wymagany jest OpenMP. Po wykryciu MPI CMake dodaje również 
 mpiexec -n 4 ./build/compact_mpi
 ```
 
-W PowerShellu, przy generatorze Visual Studio, użyj `.\build\Release\compact_ref.exe`, `.\build\Release\compact_omp.exe` i `mpiexec -n 4 .\build\Release\compact_mpi.exe`.
+W PowerShellu, przy generatorze Visual Studio, zainstaluj MS-MPI Runtime i SDK, a następnie zbuduj i uruchom MPI osobno:
+
+```powershell
+cmake -S . -B build
+cmake --build build --config Release --target compact_mpi
+mpiexec -n 4 .\build\Release\compact_mpi.exe
+```
+
+Uruchamianie pozostałych programów nie wymaga `mpiexec`: `.\build\Release\compact_ref.exe` i `.\build\Release\compact_omp.exe`. Szczegóły instalacji MPI opisano w [opisie projektu](docs/opis.md#budowanie-i-uruchamianie-mpi-w-windows).
 W `compact_mpi` pełne wejście i wynik znajdują się na randze 0; rozmiar danych jest ograniczony do `INT_MAX` z powodu liczników `MPI_Scatterv`/`MPI_Gatherv`.

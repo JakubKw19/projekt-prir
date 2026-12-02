@@ -63,6 +63,29 @@ API (niezmienne dla `int32_t` w kolejnych wariantach) jest w `include/compact.hp
 
 W MPI pełne wejście jest przekazywane na randze 0 i dzielone przez `MPI_Scatterv`. Każda ranga liczy maskę i skan lokalny; `MPI_Exscan` wyznacza globalny offset. `MPI_Gatherv` składa maskę, globalne indeksy skanu oraz stabilny wynik na randze 0. Rozmiar wejścia jest ograniczony do `INT_MAX`, zgodnie z typem liczników kolektywów MPI użytych w implementacji. Target CMake pojawia się, jeśli dostępna jest implementacja MPI C++.
 
+### Budowanie i uruchamianie MPI w Windows
+
+Wariant MPI wymaga implementacji MPI — samo Visual Studio ani OpenMP jej nie instalują. W Windows można użyć Microsoft MPI (MS-MPI); zainstaluj zarówno **MS-MPI Runtime**, jak i **MS-MPI SDK** z [Microsoft Download Center](https://www.microsoft.com/en-us/download/details.aspx?id=105289). Po instalacji otwórz ponownie PowerShell, aby odświeżyć `PATH`, i sprawdź, czy polecenie `mpiexec` jest dostępne:
+
+```powershell
+Get-Command mpiexec
+```
+
+Skonfiguruj projekt i zbuduj program MPI:
+
+```powershell
+cmake -S . -B build
+cmake --build build --config Release --target compact_mpi
+```
+
+Następnie uruchom go przez launcher MPI, podając liczbę procesów (rang):
+
+```powershell
+mpiexec -n 4 .\build\Release\compact_mpi.exe
+```
+
+Budowanie i uruchamianie są osobnymi krokami: `cmake --build` tworzy plik wykonywalny, a `mpiexec` uruchamia jego kopie jako procesy MPI. Warianty referencyjny i OpenMP uruchamia się bezpośrednio, np. `.\build\Release\compact_omp.exe`; nie wymagają `mpiexec`. Skrypt `build.ps1` buduje i uruchamia wyłącznie wariant referencyjny. Jeśli target `compact_mpi` nie jest dostępny, ponownie skonfiguruj CMake po instalacji SDK i sprawdź, czy wykrywa implementację MPI C++.
+
 Kolejność implementacji: OpenMP → MPI → CUDA → systematyczne pomiary → raport. Szczegóły algorytmów, podział pamięci i metodyka pomiarów: [`plan.md`](plan.md).
 
 Opcjonalnie (zakres drugiej osoby): rekord 32 B (`Record` / predykat tylko po `key`) albo wariant OpenMP bez materializacji pełnej tablicy `index[n]`.
