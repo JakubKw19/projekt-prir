@@ -56,10 +56,12 @@ API (niezmienne dla `int32_t` w kolejnych wariantach) jest w `include/compact.hp
 | Wariant | Stan | Krótko |
 | --- | --- | --- |
 | Referencja | zrobiona | sekwencyjny potok + testy + czasy faz |
-| OpenMP | brak | bloki po 4096, skan lokalny, offsety bloków, scatter bez atomików |
-| MPI | brak | fragment na rangę, `MPI_Exscan`, złożenie przez `Gatherv` |
+| OpenMP | zrobiona | bloki po 4096, skan lokalny, offsety bloków, scatter bez atomików |
+| MPI | zrobiona | fragment na rangę, `MPI_Exscan`, złożenie przez `Gatherv` |
 | CUDA | brak | własne jądra (skan kafelkowy); Thrust tylko jako kolumna porównawcza |
 | Pomiary + raport | brak | siatka `n` / selektywność / serie → CSV, potem `docs/raport.md` |
+
+W MPI pełne wejście jest przekazywane na randze 0 i dzielone przez `MPI_Scatterv`. Każda ranga liczy maskę i skan lokalny; `MPI_Exscan` wyznacza globalny offset. `MPI_Gatherv` składa maskę, globalne indeksy skanu oraz stabilny wynik na randze 0. Rozmiar wejścia jest ograniczony do `INT_MAX`, zgodnie z typem liczników kolektywów MPI użytych w implementacji. Target CMake pojawia się, jeśli dostępna jest implementacja MPI C++.
 
 Kolejność implementacji: OpenMP → MPI → CUDA → systematyczne pomiary → raport. Szczegóły algorytmów, podział pamięci i metodyka pomiarów: [`plan.md`](plan.md).
 

@@ -9,7 +9,9 @@ Stan:
 | Opis prostymi słowami | [docs/opis.md](docs/opis.md) |
 | Plan (szczegóły) | [docs/plan.md](docs/plan.md) |
 | Wersja referencyjna (sekwencyjna) | gotowa |
-| OpenMP, MPI, CUDA, pomiary, raport | opisane w planie, jeszcze bez kodu |
+| Wersja OpenMP | gotowa |
+| Wersja MPI | gotowa |
+| CUDA, pomiary, raport | opisane w planie, jeszcze bez kodu |
 
 Referencja filtruje `int32_t` predykatem przedziału domkniętego `[lo, hi]`. Zwraca liczbę dopasowań i tablicę wynikową. Liczy osobno czas maski, skanu i scattera. Alokacja jest poza pomiarem.
 
@@ -35,4 +37,12 @@ cmake --build build
 ./build/compact_ref
 ```
 
-Program kończy się kodem 0, gdy testy przejdą. Wypisuje krótki przykład potoku i czasy dla miliona elementów.
+Do budowania CMake wymagany jest OpenMP. Po wykryciu MPI CMake dodaje również target `compact_mpi`; bez MPI pozostałe targety nadal się budują. Warianty równoległe uruchomisz tak:
+
+```bash
+./build/compact_omp
+mpiexec -n 4 ./build/compact_mpi
+```
+
+W PowerShellu, przy generatorze Visual Studio, użyj `.\build\Release\compact_ref.exe`, `.\build\Release\compact_omp.exe` i `mpiexec -n 4 .\build\Release\compact_mpi.exe`.
+W `compact_mpi` pełne wejście i wynik znajdują się na randze 0; rozmiar danych jest ograniczony do `INT_MAX` z powodu liczników `MPI_Scatterv`/`MPI_Gatherv`.
